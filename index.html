@@ -798,6 +798,9 @@ function render(){
           r+=`<div class="baris"><span class="nama">Khatam ke-${pp+1}<span class="hal-srh">${rentangPeriode(j2,pp)}</span></span><span class="hal">${status}</span></div>`;
         }
         return `<div class="kartu"><h3>Riwayat khatam</h3>${r}</div>`;})()}
+      <div class="kartu"><h3>Notifikasi</h3>
+        <p class="catatan" style="margin-top:0" id="notifInfo">Memeriksa dukungan perangkat\u2026</p>
+        <button class="btn btn-ghost" id="btnNotif" style="display:none"></button></div>
       <div class="kartu"><h3>Tampilan</h3>
         <button class="btn btn-ghost" id="btnTema">${document.documentElement.dataset.tema==="gelap"?"\u2600\uFE0F Ganti ke mode terang":"\uD83C\uDF19 Ganti ke mode gelap"}</button>
         <p class="catatan">Bawaan mengikuti setelan HP. Pilihan manual tersimpan di HP kamu.</p></div>
@@ -810,6 +813,7 @@ function render(){
     $("btnGanti").onclick=()=>{pilihUlang=true;render();};
     const bk=$("btnKeluarAdmin");
     if(bk)bk.onclick=()=>{localStorage.removeItem("odop-pin");adminOK=false;render();toast("Mode admin dimatikan");};
+    siapkanTombolNotif();
     $("btnTema").onclick=()=>{
       const gelap=document.documentElement.dataset.tema==="gelap";
       localStorage.setItem("odop-tema",gelap?"terang":"gelap");
@@ -874,7 +878,74 @@ $("bacaCek").onclick=async()=>{
   await toggle(bacaCtx.idx,bacaCtx.d,bacaCtx.per);
   tombolBacaCek();
 };
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+/* ---------- notifikasi (web push) ---------- */
+const VAPID_PUBLIC="BJK4J-ac8pTYP-i5a4tF47wARzv5Y22hzQH3HuSz83VNHbxiq6LV3CEgMvGWaewGghm_oOQna6madhZmI0_d1Kk";
+const dukungPush=()=>("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+function kunciArray(b64){
+  const pad="=".repeat((4-b64.length%4)%4);
+  const s=(b64+pad).replace(/-/g,"+").replace(/_/g,"/");
+  const r=atob(s), arr=new Uint8Array(r.length);
+  for(let i=0;i<r.length;i++)arr[i]=r.charCodeAt(i);
+  return arr;
+}
+async function langgananSaatIni(){
+  if(!dukungPush())return null;
+  const reg=await navigator.serviceWorker.ready;
+  return reg.pushManager.getSubscription();
+}
+async function daftarkanPush(sub){
+  const j=sub.toJSON();
+  return rpc("odop_push_daftar",{p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,
+    p_members:meList,p_pin:localStorage.getItem("odop-pin")});
+}
+async function nyalakanNotif(){
+  const izin=await Notification.requestPermission();
+  if(izin!=="granted"){toast("Izin notifikasi belum diberikan");return;}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kunciArray(VAPID_PUBLIC)});
+  await daftarkanPush(sub);
+  toast("Notifikasi aktif di HP ini");
+}
+async function matikanNotif(){
+  const sub=await langgananSaatIni();
+  if(sub){await rpc("odop_push_hapus",{p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}
+  toast("Notifikasi dimatikan di HP ini");
+}
+async function siapkanTombolNotif(){
+  const info=$("notifInfo"), btn=$("btnNotif");
+  if(!info||!btn)return;
+  if(!dukungPush()){
+    const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+    info.textContent=iOS
+      ?"Di iPhone, notifikasi hanya jalan kalau aplikasi ini sudah ditambahkan ke Layar Utama (Share \u2192 Add to Home Screen), lalu dibuka dari ikonnya."
+      :"Perangkat atau browser ini belum mendukung notifikasi. Coba buka lewat Chrome, atau pasang aplikasi ke layar utama.";
+    return;
+  }
+  if(Notification.permission==="denied"){
+    info.textContent="Notifikasi diblokir untuk situs ini. Buka pengaturan situs di browser, izinkan notifikasi, lalu kembali ke sini.";
+    return;
+  }
+  const sub=await langgananSaatIni();
+  const aktif=!!sub&&Notification.permission==="granted";
+  info.textContent=aktif
+    ?"Aktif di HP ini. Pengingat jatah tilawah dikirim tiap pagi; kalau kamu sudah kholas, tidak ada notifikasi."
+    :"Nyalakan untuk dapat pengingat jatah tilawah harian di HP ini.";
+  btn.style.display="";
+  btn.textContent=aktif?"\uD83D\uDD15 Matikan notifikasi di HP ini":"\uD83D\uDD14 Nyalakan notifikasi";
+  btn.onclick=async()=>{
+    btn.disabled=true;
+    try{ aktif?await matikanNotif():await nyalakanNotif(); }
+    catch(e){ toast("Gagal mengatur notifikasi, coba lagi"); }
+    btn.disabled=false; siapkanTombolNotif();
+  };
+}
+// Jika sudah berlangganan, selaraskan daftar nama & status admin tiap kali app dibuka
+async function selaraskanPush(){
+  try{ const sub=await langgananSaatIni(); if(sub&&meList.length)await daftarkanPush(sub); }catch{}
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js")
+  .then(()=>setTimeout(selaraskanPush,2500)).catch(()=>{});
 muat();
 setInterval(muat,60000); // segarkan tiap menit biar status jamaah kebaru
 </script>
