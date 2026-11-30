@@ -92,8 +92,20 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--merah-bg);color:var(--merah);
   border:1px solid var(--merah-garis);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;
   margin:4px 6px 2px 0;cursor:pointer;font-family:inherit;min-height:44px;}
-.chip-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);}
 .chip-netral{background:var(--kertas-2);color:var(--tinta);border-color:var(--garis3);}
+/* AKSI utama: satu-satunya elemen padat di baris yang BELUM selesai */
+.chip-utama{background:var(--aksen);color:var(--kertas);border-color:var(--aksen);font-weight:700;}
+/* AKSI membatalkan: sengaja lemah, tidak boleh terbaca sebagai status */
+.chip-quiet{background:transparent;color:var(--redup);border-color:transparent;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+/* STATUS (bukan tombol): lingkaran kosong = belum, hijau bercentang = sudah */
+.st{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;flex-shrink:0;border:2px solid var(--garis3);background:transparent;color:transparent;}
+.st.ok{background:var(--ok);border-color:var(--ok);color:var(--kertas);}
+/* Blok status pada kartu utama — rata seperti tombol tapi jelas bukan tombol */
+.blok-status{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:14px;
+  border-radius:12px;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:15.5px;}
+.batal-kecil{display:block;margin:8px auto 0;background:none;border:none;color:var(--redup);
+  font-family:inherit;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--putih);border-top:1px solid var(--garis);display:flex;
   padding-bottom:env(safe-area-inset-bottom);z-index:10;}
 .tabs-dalam{display:flex;max-width:560px;margin:0 auto;width:100%;}
@@ -376,15 +388,15 @@ function kartuLelang(j,modeAdmin){
   if(meList.length>1)h+=`<p class="catatan">Ambil atas nama: <select id="selLel" class="input" style="width:auto;padding:6px 10px;display:inline-block">${meList.map(i=>`<option value="${i}">${esc(state.config.members[i])}</option>`).join("")}</select></p>`;
   lel.forEach(x=>{
     let aksi;
-    if(x.klaim===null)aksi=`<button class="chip chip-ok aksi-ambil" data-p="${x.p}">Ambil</button>`;
+    if(x.klaim===null)aksi=`<button class="chip chip-utama aksi-ambil" data-p="${x.p}">Ambil halaman ini</button>`;
     else{
       const milikku=meList.includes(x.klaim);
-      aksi=`<span class="hal">${esc(state.config.members[x.klaim]||"?")}${x.done?" \u2705":""}</span>`+
-        ((milikku||modeAdmin)?`<button class="chip ${x.done?"":"chip-ok"} aksi-lel-cek" data-p="${x.p}" data-v="${x.done?0:1}">${x.done?"Batal \u2713":"Kholas \u2713"}</button>
-          <button class="chip chip-netral aksi-lepas" data-p="${x.p}">Lepas</button>`:"");
+      aksi=`<span class="hal">${esc(state.config.members[x.klaim]||"?")}${x.done?" \u00B7 sudah dibaca":""}</span>`+
+        ((milikku||modeAdmin)?`<button class="chip ${x.done?"chip-quiet":"chip-utama"} aksi-lel-cek" data-p="${x.p}" data-v="${x.done?0:1}">${x.done?"Batalkan":"Tandai kholas"}</button>
+          <button class="chip chip-netral aksi-lepas" data-p="${x.p}">Lepaskan</button>`:"");
     }
-    h+=`<div class="baris"><span class="tanda ${x.done?"ok":"no"}">${x.done?"\u2713":"\u2022"}</span>
-      <span class="nama">Hal. ${x.p}<span class="hal-srh">${labelHal(x.p)}</span></span>${aksi}</div>`;
+    h+=`<div class="baris baris-ampu"><span class="st ${x.done?"ok":""}">\u2713</span>
+      <span class="nama"><b>Hal. ${x.p}</b><span class="hal-srh">${labelHal(x.p)}</span></span>${aksi}</div>`;
   });
   return h+`</div>`;
 }
@@ -747,7 +759,9 @@ function render(){
         const dalam=p?`<div class="hal-besar">${p}</div>
           <div class="hal-label">Halaman ${esc(state.config.members[utama])} hari ini</div>
           <div class="hal-sub">${labelHal(p)}</div>
-          <button class="btn ${ok?"btn-sudah":"btn-hijau"} aksi-cek" data-idx="${utama}" style="margin-top:16px">${ok?"\u2713 Alhamdulillah, sudah dibaca":"Tandai sudah dibaca"}</button>
+          ${ok?`<div class="blok-status"><span class="st ok">\u2713</span>Alhamdulillah, sudah dibaca</div>
+          <button class="batal-kecil aksi-cek" data-idx="${utama}">Batalkan tanda</button>`
+          :`<button class="btn btn-hijau aksi-cek" data-idx="${utama}" style="margin-top:16px">Tandai sudah dibaca</button>`}
           <button class="btn btn-ghost aksi-baca" data-p="${p}" data-idx="${utama}">${ik("baca")}Baca halaman ${p}</button>`
         :`<div class="hal-besar" style="font-size:26px;margin-top:10px">Tidak ada jatah</div>
           <div class="hal-label">${esc(state.config.members[utama])} \u2014 halaman periode ini sudah habis, insya Allah lanjut khatam berikutnya.</div>`;
@@ -760,9 +774,10 @@ function render(){
           if(!p)return `<div class="baris"><span class="nama">${esc(state.config.members[idx])}</span><span class="hal">tanpa jatah</span></div>`;
           const ok=sudah(idx,j.d,j.periode);
           return `<div class="baris baris-ampu">
-            <span class="nama"><b>${esc(state.config.members[idx])}</b><span class="hal-srh">Hal. ${p} \u00B7 ${labelHal(p)}</span></span>
+            <span class="st ${ok?"ok":""}">\u2713</span>
+            <span class="nama"><b>${esc(state.config.members[idx])}</b><span class="hal-srh">Hal. ${p} \u00B7 ${labelHal(p)}${ok?" \u00B7 sudah dibaca":""}</span></span>
             <button class="chip chip-netral aksi-baca" data-p="${p}" data-idx="${idx}">${ik("baca",15)}Baca</button>
-            <button class="chip ${ok?"chip-netral":"chip-ok"} aksi-cek" data-idx="${idx}">${ok?"Batal tandai":"Kholas \u2713"}</button></div>`;
+            <button class="chip ${ok?"chip-quiet":"chip-utama"} aksi-cek" data-idx="${idx}">${ok?"Batalkan":"Tandai kholas"}</button></div>`;
         }).join("")+`</div>`;
       }
       const q=[];
@@ -777,16 +792,17 @@ function render(){
         const p=halaman(j2,idx,j2.d,j2.periode); if(!p)return;
         const ok2=sudah(idx,j2.d,j2.periode);
         besok+=`<div class="baris baris-ampu">
-          <span class="nama"><b>${esc(state.config.members[idx])}</b><span class="hal-srh">Hal. ${p} \u00B7 ${labelHal(p)}</span></span>
+          <span class="st ${ok2?"ok":""}">\u2713</span>
+          <span class="nama"><b>${esc(state.config.members[idx])}</b><span class="hal-srh">Hal. ${p} \u00B7 ${labelHal(p)}${ok2?" \u00B7 sudah ditandai":""}</span></span>
           <button class="chip chip-netral aksi-besok-baca" data-p="${p}" data-idx="${idx}">${ik("baca",15)}Baca</button>
-          <button class="chip ${ok2?"chip-netral":"chip-ok"} aksi-besok-cek" data-idx="${idx}">${ok2?"Batal tandai":"Kholas \u2713"}</button></div>`;
+          <button class="chip ${ok2?"chip-quiet":"chip-utama"} aksi-besok-cek" data-idx="${idx}">${ok2?"Batalkan":"Tandai kholas"}</button></div>`;
       });
       if(besok)html+=`<div class="kartu"><h3>${ik("besok",16)}Jatah besok \u00B7 ${fmtT(Date.now()+MS)}${j2.periode!==j.periode?` <span style="color:var(--emas)">\u00B7 khatam ke-${j2.periode+1} dimulai!</span>`:""}</h3>
         <p class="catatan" style="margin-top:0">Buat yang mau nyicil dari malam ini \u2014 ceklis di sini tercatat untuk besok, rekap hari ini tetap aman.</p>${besok}</div>`;
       html+=kartuLelang(j,false);
       const MAKS_QADHA=20;
       if(q.length)html+=`<div class="kartu"><h3>Halaman terlewat (${q.length})</h3>`+
-        q.slice(0,MAKS_QADHA).map(x=>`<button class="chip aksi-qadha" data-idx="${x.idx}" data-d="${x.d}" data-per="${x.per}">${x.per!==j.periode?`[K${x.per+1}] `:""}Hal. ${x.p} \u00B7 ${labelHal(x.p)}${meList.length>1?` \u00B7 ${esc(state.config.members[x.idx])}`:""} \u2014 tap jika sudah</button>`).join("")+
+        q.slice(0,MAKS_QADHA).map(x=>`<button class="chip aksi-qadha" data-idx="${x.idx}" data-d="${x.d}" data-per="${x.per}">${x.per!==j.periode?`[K${x.per+1}] `:""}Hal. ${x.p} \u00B7 ${labelHal(x.p)}${meList.length>1?` \u00B7 ${esc(state.config.members[x.idx])}`:""} \u2014 tandai kholas</button>`).join("")+
         (q.length>MAKS_QADHA?`<p class="catatan">\u2026dan ${q.length-MAKS_QADHA} halaman lagi. Selesaikan yang tampil dulu, sisanya menyusul.</p>`:"")+`</div>`;
     }
     isi.innerHTML=html;
@@ -816,7 +832,8 @@ function render(){
       if(!p){baris+=`<div class="baris">${avatar(n,i,false,true)}<span class="nama">${esc(n)}</span><span class="hal">tanpa jatah</span></div>`;return;}
       const ok=sudah(i,j.d,j.periode);
       baris+=`<div class="baris ${adminOK?"baris-tap":""}" ${adminOK?`data-i="${i}"`:""}><button class="ava ${adminOK?"bisa":""}" style="background:${WARNA_AVA[i%WARNA_AVA.length]};box-shadow:0 0 0 2px ${ok?"var(--ok)":"var(--merah)"}" ${adminOK?`data-i="${i}"`:""}>${esc(String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</button>
-        <span class="nama">${esc(n)} ${ok?"<span style=\"color:var(--ok)\">\u2713</span>":""}</span><span class="hal">Hal. ${p}<span class="hal-srh">${labelHal(p)}</span></span></div>`;});
+        <span class="nama">${esc(n)}</span><span class="st ${ok?"ok":""}" title="${ok?"sudah dibaca":"belum"}">\u2713</span>
+        <span class="hal">Hal. ${p}<span class="hal-srh">${labelHal(p)}</span></span></div>`;});
     const q=[];let lelLama="";let nLelLama=0;
     for(let pp=0;pp<j.periode;pp++){
       const st=statusPeriode(j,pp);
@@ -824,12 +841,12 @@ function render(){
       st.lel.forEach(x=>{
         if(x.done)return;
         const milikku=x.klaim!==null&&meList.includes(x.klaim);
-        let aksi=x.klaim===null?`<button class="chip chip-ok aksi-ambil" data-p="${x.p}" data-per="${pp}">Ambil</button>`
+        let aksi=x.klaim===null?`<button class="chip chip-utama aksi-ambil" data-p="${x.p}" data-per="${pp}">Ambil halaman ini</button>`
           :`<span class="hal">${esc(state.config.members[x.klaim]||"?")}</span>`+
-           ((milikku||adminOK)?`<button class="chip chip-ok aksi-lel-cek" data-p="${x.p}" data-per="${pp}" data-v="1">Kholas \u2713</button>`:"");
+           ((milikku||adminOK)?`<button class="chip chip-utama aksi-lel-cek" data-p="${x.p}" data-per="${pp}" data-v="1">Tandai kholas</button>`:"");
         nLelLama++;
-        lelLama+=`<div class="baris"><span class="tanda no">\u2022</span>
-          <span class="nama">[K${pp+1}] Hal. ${x.p} (lelang)<span class="hal-srh">${labelHal(x.p)}</span></span>${aksi}</div>`;
+        lelLama+=`<div class="baris baris-ampu"><span class="st"></span>
+          <span class="nama"><b>[K${pp+1}] Hal. ${x.p}</b><span class="hal-srh">${labelHal(x.p)} \u00B7 lelang</span></span>${aksi}</div>`;
       });
     }
     state.config.members.forEach((n,i)=>{for(let d=0;d<j.d;d++){const p=halaman(j,i,d);
