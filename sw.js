@@ -1,5 +1,5 @@
 // Service worker sederhana: cache shell aplikasi, API selalu dari jaringan
-const CACHE = "odop-v21";
+const CACHE = "odop-v22";
 const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 self.addEventListener("install", e => {
   // Dipasang satu per satu: kalau ada satu berkas belum terunggah,
@@ -44,11 +44,11 @@ self.addEventListener("push", (e) => {
       // Tidak ada yang perlu disampaikan; tampilkan seadanya agar tidak melanggar aturan browser
       return self.registration.showNotification("ODOP Sedulur", {
         body: "Buka aplikasi untuk melihat jatah tilawah hari ini.",
-        tag: "odop", icon: "./icon-192.png", badge: "./badge-96.png", lang: "id" });
+        tag: "odop", badge: "./badge-96.png", lang: "id" });
     }
     return self.registration.showNotification(d.title, {
       body: d.body, tag: d.tag || "odop", renotify: true, lang: "id",
-      icon: "./icon-192.png", badge: "./badge-96.png" });
+      badge: "./badge-96.png" });
   })());
 });
 
