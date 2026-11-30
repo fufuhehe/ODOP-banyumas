@@ -46,7 +46,8 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
   box-shadow:0 4px 16px rgba(15,61,46,.10);}
 .mushaf-dalam{border:1px solid var(--emas-muda);border-radius:7px;padding:20px 16px;text-align:center;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23C9A227' stroke-opacity='.08'%3E%3Cpath d='M28 6l6 10 10 2-7 8 2 10-11-5-11 5 2-10-7-8 10-2z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(180deg,var(--kertas3),var(--kertas));}
-.basmalah{font-family:'Amiri',serif;font-size:26px;color:var(--aksen);}
+.basmalah{font-family:'Amiri',serif;font-size:clamp(18px,7vw,26px);color:var(--aksen);
+  max-width:100%;overflow:hidden;line-height:1.4;}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--redup);font-weight:600;margin-top:10px;}
 .hal-besar{font-family:'Amiri',serif;font-size:72px;line-height:1;font-weight:700;color:var(--aksen);margin:8px 0 2px;}
 .hal-label{font-size:14px;color:var(--redup);}
@@ -75,7 +76,7 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
 .progress-txt{display:flex;justify-content:space-between;font-size:12px;color:var(--redup);margin-top:6px;}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--merah-bg);color:var(--merah);
   border:1px solid var(--merah-garis);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;
-  margin:4px 6px 2px 0;cursor:pointer;font-family:inherit;}
+  margin:4px 6px 2px 0;cursor:pointer;font-family:inherit;min-height:44px;}
 .chip-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--putih);border-top:1px solid var(--garis);display:flex;
   padding-bottom:env(safe-area-inset-bottom);z-index:10;}
@@ -213,6 +214,27 @@ const TOTAL=604, MS=86400000;
 let state={config:null,checks:{}}, me=null, meList=[], pilihUlang=false, tab="hari", adminOK=false;
 
 const $=(id)=>document.getElementById(id);
+/* Penyimpanan HP bisa penuh/diblokir — semua akses dibungkus agar tidak mematikan tombol */
+const ambilLokal=(k)=>{try{return localStorage.getItem(k);}catch{return null;}};
+function simpanLokal(k,v){
+  try{ localStorage.setItem(k,v); return true; }
+  catch{ bersihkanCacheQuran(true); 
+    try{ localStorage.setItem(k,v); return true; }catch{ return false; } }
+}
+const hapusLokal=(k)=>{try{localStorage.removeItem(k);}catch{}};
+// Cache halaman Qur'an dibatasi agar tidak menghabiskan ruang
+const MAKS_CACHE_HAL=40;
+function bersihkanCacheQuran(semua){
+  try{
+    const kunci=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith("qhal:"))kunci.push(k);}
+    if(semua){ kunci.forEach(k=>{try{hapusLokal(k);}catch{}}); return; }
+    const urut=JSON.parse(ambilLokal("qhal-urut")||"[]");
+    const sisa=urut.filter(k=>kunci.includes(k));
+    while(sisa.length>MAKS_CACHE_HAL){ const buang=sisa.shift(); try{hapusLokal(buang);}catch{} }
+    kunci.filter(k=>!sisa.includes(k)).forEach(k=>{try{hapusLokal(k);}catch{}});
+    simpanLokal("qhal-urut",JSON.stringify(sisa));
+  }catch{}
+}
 const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const midnight=(t)=>{const x=new Date(t);x.setHours(0,0,0,0);return x.getTime();};
 const fmtT=(ms)=>new Date(ms).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -493,10 +515,10 @@ async function salin(t,label){
 /* ---------- multi-nama ---------- */
 function ambilMeList(){
   try{
-    const v=JSON.parse(localStorage.getItem("odop-my")||"null");
+    const v=JSON.parse(ambilLokal("odop-my")||"null");
     if(Array.isArray(v))return v.filter(i=>Number.isInteger(i)&&i>=0&&i<state.config.members.length);
   }catch{}
-  const lama=localStorage.getItem("odop-me"); // migrasi format lama
+  const lama=ambilLokal("odop-me"); // migrasi format lama
   if(lama!==null){const n=Number(lama);
     if(Number.isInteger(n)&&n>=0&&n<state.config.members.length)return [n];}
   return [];
@@ -513,7 +535,7 @@ function tajweedHtml(t){
 }
 async function ambilHalamanQuran(p){
   const kunci="qhal:"+p;
-  try{const c=localStorage.getItem(kunci); if(c)return JSON.parse(c);}catch{}
+  try{const c=ambilLokal(kunci); if(c)return JSON.parse(c);}catch{}
   let hasil=null;
   try{
     const r=await fetch(`https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?page_number=${p}`);
@@ -528,7 +550,12 @@ async function ambilHalamanQuran(p){
       hasil={taj:false,ayat:d.verses.map(v=>({k:v.verse_key,t:esc(v.text_uthmani)}))};
     }catch{return null;}
   }
-  try{localStorage.setItem(kunci,JSON.stringify(hasil));}catch{}
+  try{
+    simpanLokal(kunci,JSON.stringify(hasil));
+    const urut=JSON.parse(ambilLokal("qhal-urut")||"[]").filter(k=>k!==kunci);
+    urut.push(kunci); simpanLokal("qhal-urut",JSON.stringify(urut));
+    bersihkanCacheQuran(false);
+  }catch{}
   return hasil;
 }
 function tombolBacaCek(){
@@ -578,14 +605,14 @@ function teksKhatam(j,pp){
 }
 function cekKhatam(j){
   const pp=j.periode, kunci="odop-khatam-"+pp;
-  if(localStorage.getItem(kunci))return;
+  if(ambilLokal(kunci))return;
   if(statusPeriode(j,pp).done!==TOTAL)return;
   $("khatamJudul").textContent=`Khatam ke-${pp+1}!`;
   $("khatamSub").textContent=`604 halaman tuntas \u00B7 ${j.N} jamaah \u00B7 ${rentangPeriode(j,pp)}`;
   $("khatamOv").style.display="flex";
   if(navigator.vibrate)navigator.vibrate([30,60,30]);
   $("khatamSalin").onclick=()=>salin(teksKhatam(j,pp),"Ucapan khatam");
-  $("khatamTutup").onclick=()=>{localStorage.setItem(kunci,"1");$("khatamOv").style.display="none";};
+  $("khatamTutup").onclick=()=>{simpanLokal(kunci,"1");$("khatamOv").style.display="none";};
 }
 
 /* ---------- render ---------- */
@@ -627,8 +654,8 @@ function render(){
     $("btnPilihOk").onclick=()=>{
       const dipilih=[...isi.querySelectorAll("input[type=checkbox]:checked")].map(c=>Number(c.dataset.i));
       if(!dipilih.length)return toast("Pilih minimal satu nama ya");
-      localStorage.setItem("odop-my",JSON.stringify(dipilih));
-      localStorage.removeItem("odop-me");
+      simpanLokal("odop-my",JSON.stringify(dipilih));
+      hapusLokal("odop-me");
       pilihUlang=false; render();
     };
     return;
@@ -680,8 +707,10 @@ function render(){
       if(besok)html+=`<div class="kartu"><h3>\uD83C\uDF05 Jatah besok \u00B7 ${fmtT(Date.now()+MS)}${j2.periode!==j.periode?` <span style="color:var(--emas)">\u00B7 khatam ke-${j2.periode+1} dimulai!</span>`:""}</h3>
         <p class="catatan" style="margin-top:0">Buat yang mau nyicil dari malam ini \u2014 ceklis di sini tercatat untuk besok, rekap hari ini tetap aman.</p>${besok}</div>`;
       html+=kartuLelang(j,false);
+      const MAKS_QADHA=20;
       if(q.length)html+=`<div class="kartu"><h3>Halaman terlewat (${q.length})</h3>`+
-        q.map(x=>`<button class="chip aksi-qadha" data-idx="${x.idx}" data-d="${x.d}" data-per="${x.per}">${x.per!==j.periode?`[K${x.per+1}] `:""}Hal. ${x.p} \u00B7 ${labelHal(x.p)}${meList.length>1?` \u00B7 ${esc(state.config.members[x.idx])}`:""} \u2014 tap jika sudah</button>`).join("")+`</div>`;
+        q.slice(0,MAKS_QADHA).map(x=>`<button class="chip aksi-qadha" data-idx="${x.idx}" data-d="${x.d}" data-per="${x.per}">${x.per!==j.periode?`[K${x.per+1}] `:""}Hal. ${x.p} \u00B7 ${labelHal(x.p)}${meList.length>1?` \u00B7 ${esc(state.config.members[x.idx])}`:""} \u2014 tap jika sudah</button>`).join("")+
+        (q.length>MAKS_QADHA?`<p class="catatan">\u2026dan ${q.length-MAKS_QADHA} halaman lagi. Selesaikan yang tampil dulu, sisanya menyusul.</p>`:"")+`</div>`;
     }
     isi.innerHTML=html;
     isi.querySelectorAll(".aksi-cek").forEach(b=>b.onclick=()=>toggle(Number(b.dataset.idx),j.d,j.periode));
@@ -707,7 +736,7 @@ function render(){
       const ok=sudah(i,j.d,j.periode);
       baris+=`<div class="baris"><button class="ava ${adminOK?"bisa":""}" style="background:${WARNA_AVA[i%WARNA_AVA.length]};box-shadow:0 0 0 2px ${ok?"var(--ok)":"var(--merah)"}" ${adminOK?`data-i="${i}"`:""}>${esc(String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</button>
         <span class="nama">${esc(n)} ${ok?"<span style=\"color:var(--ok)\">\u2713</span>":""}</span><span class="hal">Hal. ${p}<span class="hal-srh">${labelHal(p)}</span></span></div>`;});
-    const q=[];let lelLama="";
+    const q=[];let lelLama="";let nLelLama=0;
     for(let pp=0;pp<j.periode;pp++){
       const st=statusPeriode(j,pp);
       st.sisa.forEach(x=>q.push(x));
@@ -717,6 +746,7 @@ function render(){
         let aksi=x.klaim===null?`<button class="chip chip-ok aksi-ambil" data-p="${x.p}" data-per="${pp}">Ambil</button>`
           :`<span class="hal">${esc(state.config.members[x.klaim]||"?")}</span>`+
            ((milikku||adminOK)?`<button class="chip chip-ok aksi-lel-cek" data-p="${x.p}" data-per="${pp}" data-v="1">Kholas \u2713</button>`:"");
+        nLelLama++;
         lelLama+=`<div class="baris"><span class="tanda no">\u2022</span>
           <span class="nama">[K${pp+1}] Hal. ${x.p} (lelang)<span class="hal-srh">${labelHal(x.p)}</span></span>${aksi}</div>`;
       });
@@ -735,10 +765,12 @@ function render(){
         <p class="catatan">Tinggal tap, buka WA, paste ke grup. Format sudah rapi.</p></div>`:""}
       ${kartuLelang(j,adminOK)}
       <div class="kartu"><h3>Status hari ini${adminOK?' <span style="color:var(--emas)">· mode admin: tap lingkaran untuk ceklisin</span>':""}</h3>${baris}</div>
+      ${nLelLama?`<div class="kartu"><h3>\uD83C\uDFF7\uFE0F Sisa lelang khatam lalu (${nLelLama})</h3>
+        <p class="catatan" style="margin-top:0">Halaman ini belum tuntas, jadi khatam tersebut belum genap 604. Siapa pun boleh mengambil.</p>`+
+        lelLama+`</div>`:""}
       ${q.length?`<div class="kartu"><h3>Halaman terlewat seluruh jamaah (${q.length})</h3>`+
         (adminOK?`<div class="baris"><input type="checkbox" class="cb" id="cbSemua">
           <span class="nama"><b>Pilih semua ${q.length} halaman</b></span></div>`:"")+
-        lelLama+
         q.slice(0,40).map((x,k)=>`<div class="baris">
           ${adminOK?`<input type="checkbox" class="cb cb-q" data-k="${k}">`:""}
           <button class="tanda no ${adminOK?"bisa":""}" ${adminOK?`data-i="${x.i}" data-d="${x.d}" data-per="${x.per}"`:""}>•</button>
@@ -813,18 +845,18 @@ function render(){
       <p class="catatan tengah" style="margin-top:18px">Mushaf standar 604 halaman · Semoga istiqamah 🤲</p>`;
     $("btnGanti").onclick=()=>{pilihUlang=true;render();};
     const bk=$("btnKeluarAdmin");
-    if(bk)bk.onclick=()=>{localStorage.removeItem("odop-pin");adminOK=false;render();toast("Mode admin dimatikan");};
+    if(bk)bk.onclick=()=>{hapusLokal("odop-pin");adminOK=false;render();toast("Mode admin dimatikan");};
     siapkanTombolNotif();
     $("btnTema").onclick=()=>{
       const gelap=document.documentElement.dataset.tema==="gelap";
-      localStorage.setItem("odop-tema",gelap?"terang":"gelap");
+      simpanLokal("odop-tema",gelap?"terang":"gelap");
       pasangTema();
-adminOK=!!localStorage.getItem("odop-pin");render();
+adminOK=!!ambilLokal("odop-pin");render();
     };
     const bp=$("btnPin");if(bp)bp.onclick=async()=>{
       try{
         const ok=await rpc("odop_cek_pin",{p_pin:$("pinIn").value});
-        if(ok){adminOK=true;localStorage.setItem("odop-pin",$("pinIn").value);render();toast("Mode admin aktif \u2014 tersimpan di HP ini sampai kamu keluar sendiri");}
+        if(ok){adminOK=true;simpanLokal("odop-pin",$("pinIn").value);render();toast("Mode admin aktif \u2014 tersimpan di HP ini sampai kamu keluar sendiri");}
         else toast("PIN salah");
       }catch{ toast("Gagal, coba lagi"); }};
     pasangAdmin();
@@ -847,7 +879,7 @@ function pasangAdmin(){
     if(members.length<2)return toast("Minimal 2 nama");
     try{
       const ok=await rpc("odop_set_config",{p_members:members,p_start_date:$("editTgl").value,
-        p_pin:"",p_pin_lama:localStorage.getItem("odop-pin")});
+        p_pin:"",p_pin_lama:ambilLokal("odop-pin")});
       ok?(muat(),toast("Tersimpan")):toast("PIN admin salah");
     }catch{ toast("Gagal, coba lagi"); }
   };
@@ -874,7 +906,7 @@ window.addEventListener("popstate",(e)=>{
 });
 
 function pasangTema(){
-  const t=localStorage.getItem("odop-tema");
+  const t=ambilLokal("odop-tema");
   const gelap=t?t==="gelap":(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.tema=gelap?"gelap":"terang";
   const m=document.querySelector('meta[name="theme-color"]');
@@ -882,7 +914,7 @@ function pasangTema(){
 }
 pasangTema();
 if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
-  if(!localStorage.getItem("odop-tema"))pasangTema();});
+  if(!ambilLokal("odop-tema"))pasangTema();});
 function tutupBaca(){$("bacaOv").style.display="none";bacaCtx=null;render();}
 $("bacaTutup").onclick=()=>{
   if(history.state&&history.state.odop==="baca")history.back(); else tutupBaca();
@@ -914,7 +946,7 @@ async function langgananSaatIni(){
 async function daftarkanPush(sub){
   const j=sub.toJSON();
   return rpc("odop_push_daftar",{p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,
-    p_members:meList,p_pin:localStorage.getItem("odop-pin")});
+    p_members:meList,p_pin:ambilLokal("odop-pin")});
 }
 async function nyalakanNotif(){
   const izin=await Notification.requestPermission();
