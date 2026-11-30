@@ -944,8 +944,23 @@ async function siapkanTombolNotif(){
 async function selaraskanPush(){
   try{ const sub=await langgananSaatIni(); if(sub&&meList.length)await daftarkanPush(sub); }catch{}
 }
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js")
-  .then(()=>setTimeout(selaraskanPush,2500)).catch(()=>{});
+function bukaTab(t){
+  if(t!=="hari"&&t!=="jamaah"&&t!=="atur")return;
+  tab=t;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("aktif",x.dataset.tab===t));
+  render(); window.scrollTo(0,0);
+}
+// Dibuka lewat klik notifikasi
+const paramOdop=new URLSearchParams(location.search).get("odop");
+if(paramOdop){ tab=(paramOdop==="jamaah")?"jamaah":"hari";
+  history.replaceState(null,"",location.pathname); }
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",(e)=>{
+    if(e.data&&e.data.odop==="buka"){ muat().then(()=>bukaTab(e.data.tab)); }
+  });
+  navigator.serviceWorker.register("./sw.js")
+    .then(()=>setTimeout(selaraskanPush,2500)).catch(()=>{});
+}
 muat();
 setInterval(muat,60000); // segarkan tiap menit biar status jamaah kebaru
 </script>
