@@ -63,6 +63,9 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
 .kartu h3{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--aksen);}
 .baris{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:9px 0;border-bottom:1px solid var(--garis2);font-size:14.5px;}
 .baris:last-child{border-bottom:none;}
+.baris-tap{cursor:pointer;border-radius:10px;margin-left:-8px;margin-right:-8px;
+  padding-left:8px;padding-right:8px;-webkit-tap-highlight-color:transparent;transition:background .12s;}
+.baris-tap:active{background:var(--kertas-2);}
 .baris-ampu{flex-wrap:wrap;gap:8px 10px;}
 .baris-ampu .nama{flex:1 1 100%;min-width:0;}
 .baris-ampu .chip{margin:0;flex:1 1 auto;justify-content:center;}
@@ -812,7 +815,7 @@ function render(){
       if(saringBelum&&p&&sudah(i,j.d,j.periode))return;
       if(!p){baris+=`<div class="baris">${avatar(n,i,false,true)}<span class="nama">${esc(n)}</span><span class="hal">tanpa jatah</span></div>`;return;}
       const ok=sudah(i,j.d,j.periode);
-      baris+=`<div class="baris"><button class="ava ${adminOK?"bisa":""}" style="background:${WARNA_AVA[i%WARNA_AVA.length]};box-shadow:0 0 0 2px ${ok?"var(--ok)":"var(--merah)"}" ${adminOK?`data-i="${i}"`:""}>${esc(String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</button>
+      baris+=`<div class="baris ${adminOK?"baris-tap":""}" ${adminOK?`data-i="${i}"`:""}><button class="ava ${adminOK?"bisa":""}" style="background:${WARNA_AVA[i%WARNA_AVA.length]};box-shadow:0 0 0 2px ${ok?"var(--ok)":"var(--merah)"}" ${adminOK?`data-i="${i}"`:""}>${esc(String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</button>
         <span class="nama">${esc(n)} ${ok?"<span style=\"color:var(--ok)\">\u2713</span>":""}</span><span class="hal">Hal. ${p}<span class="hal-srh">${labelHal(p)}</span></span></div>`;});
     const q=[];let lelLama="";let nLelLama=0;
     for(let pp=0;pp<j.periode;pp++){
@@ -849,7 +852,7 @@ function render(){
           ${nKosong?`<span class="pil">${nKosong} tanpa jatah</span>`:""}
           ${nBelum?`<button class="pil pil-saring${saringBelum?" aktif":""}" id="btnSaring">${saringBelum?"Tampilkan semua":"Yang belum saja"}</button>`:""}
         </div>
-        ${adminOK?'<p class="catatan" style="margin-top:0">Mode admin: tap lingkaran inisial untuk menceklis atas nama orang lain.</p>':""}
+        ${adminOK?'<p class="catatan" style="margin-top:0">Mode admin: tap di mana saja pada baris nama untuk menceklis atas nama orang itu.</p>':""}
         ${baris||'<p class="catatan tengah">Semua sudah kholas hari ini. Alhamdulillah.</p>'}</div>
       ${nLelLama?`<div class="kartu"><h3>${ik("lelang",16)}Sisa lelang khatam lalu (${nLelLama})</h3>
         <p class="catatan" style="margin-top:0">Halaman ini belum tuntas, jadi khatam tersebut belum genap 604. Siapa pun boleh mengambil.</p>`+
@@ -857,7 +860,7 @@ function render(){
       ${q.length?`<div class="kartu"><h3>Halaman terlewat seluruh jamaah (${q.length})</h3>`+
         (adminOK?`<div class="baris"><input type="checkbox" class="cb" id="cbSemua">
           <span class="nama"><b>Pilih semua ${q.length} halaman</b></span></div>`:"")+
-        q.slice(0,40).map((x,k)=>`<div class="baris">
+        q.slice(0,40).map((x,k)=>`<div class="baris ${adminOK?"baris-tap":""}" ${adminOK?`data-i="${x.i}" data-d="${x.d}" data-per="${x.per}"`:""}>
           ${adminOK?`<input type="checkbox" class="cb cb-q" data-k="${k}">`:""}
           <button class="tanda no ${adminOK?"bisa":""}" ${adminOK?`data-i="${x.i}" data-d="${x.d}" data-per="${x.per}"`:""}>•</button>
           <span class="nama">${x.per!==j.periode?`<b>[K${x.per+1}]</b> `:""}${esc(x.n)}</span><span class="hal">Hal. ${x.p}<span class="hal-srh">${labelHal(x.p)}</span></span></div>`).join("")+
@@ -874,6 +877,12 @@ function render(){
     }
     $("btnMuat").onclick=()=>muat().then(()=>toast("Data terbaru dimuat"));
     const bs=$("btnSaring"); if(bs)bs.onclick=()=>{saringBelum=!saringBelum;render();};
+    if(adminOK)isi.querySelectorAll(".baris-tap").forEach(row=>row.addEventListener("click",(ev)=>{
+      if(ev.target.closest("button,input,select,a"))return;   // biarkan tombol di dalam baris bekerja sendiri
+      toggle(Number(row.dataset.i),
+        row.dataset.d!==undefined?Number(row.dataset.d):j.d,
+        row.dataset.per!==undefined?Number(row.dataset.per):j.periode);
+    }));
     if(adminOK)isi.querySelectorAll(".tanda.bisa, .ava.bisa").forEach(t=>t.onclick=()=>{
       toggle(Number(t.dataset.i),t.dataset.d!==undefined?Number(t.dataset.d):j.d,
         t.dataset.per!==undefined?Number(t.dataset.per):j.periode);});
@@ -937,8 +946,7 @@ function render(){
     $("btnTema").onclick=()=>{
       const gelap=document.documentElement.dataset.tema==="gelap";
       simpanLokal("odop-tema",gelap?"terang":"gelap");
-      pasangTema();
-adminOK=!!ambilLokal("odop-pin");render();
+      pasangTema();render();
     };
     const bp=$("btnPin");if(bp)bp.onclick=async()=>{
       try{
@@ -1000,6 +1008,9 @@ function pasangTema(){
   if(m)m.content=gelap?"#0A2B20":"#0F3D2E";
 }
 pasangTema();
+adminOK=!!ambilLokal("odop-pin");   // mode admin bertahan sampai ditekan "Keluar mode admin"
+// Minta penyimpanan permanen agar data di HP tidak dibersihkan sistem saat ruang menipis
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
   if(!ambilLokal("odop-tema"))pasangTema();});
 function tutupBaca(){$("bacaOv").style.display="none";bacaCtx=null;render();}
