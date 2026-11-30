@@ -1,5 +1,5 @@
 // Service worker sederhana: cache shell aplikasi, API selalu dari jaringan
-const CACHE = "odop-v20";
+const CACHE = "odop-v21";
 const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 self.addEventListener("install", e => {
   // Dipasang satu per satu: kalau ada satu berkas belum terunggah,
