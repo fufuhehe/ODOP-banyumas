@@ -1,5 +1,5 @@
 // Service worker sederhana: cache shell aplikasi, API selalu dari jaringan
-const CACHE = "odop-v12";
+const CACHE = "odop-v13";
 const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,4 +17,42 @@ self.addEventListener("fetch", e => {
       return r;
     }).catch(() => caches.match(e.request))
   );
+});
+
+// ---------- Notifikasi ----------
+const SB_URL = "https://wwgqgsjyaodxfuhjwksj.supabase.co";
+const SB_KEY = "sb_publishable_wDYr46FfxvTH9IzGE-7w5Q_wkiYxXbu";
+
+self.addEventListener("push", (e) => {
+  e.waitUntil((async () => {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (!sub) return;
+    let d = null;
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/odop_pesan_notif`, {
+        method: "POST",
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_endpoint: sub.endpoint }),
+      });
+      d = await r.json();
+    } catch { /* jaringan bermasalah */ }
+    if (!d || !d.title) {
+      // Tidak ada yang perlu disampaikan; tampilkan seadanya agar tidak melanggar aturan browser
+      return self.registration.showNotification("ODOP Sedulur", {
+        body: "Buka aplikasi untuk melihat jatah tilawah hari ini.",
+        tag: "odop", icon: "./icon-192.png", badge: "./icon-192.png", lang: "id" });
+    }
+    return self.registration.showNotification(d.title, {
+      body: d.body, tag: d.tag || "odop", renotify: true, lang: "id",
+      icon: "./icon-192.png", badge: "./icon-192.png" });
+  })());
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const daftar = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of daftar) if ("focus" in c) return c.focus();
+    if (self.clients.openWindow) return self.clients.openWindow("./");
+  })());
 });
