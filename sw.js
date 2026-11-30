@@ -1,6 +1,6 @@
 // Service worker sederhana: cache shell aplikasi, API selalu dari jaringan
-const CACHE = "odop-v17";
-const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "odop-v18";
+const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -40,11 +40,11 @@ self.addEventListener("push", (e) => {
       // Tidak ada yang perlu disampaikan; tampilkan seadanya agar tidak melanggar aturan browser
       return self.registration.showNotification("ODOP Sedulur", {
         body: "Buka aplikasi untuk melihat jatah tilawah hari ini.",
-        tag: "odop", icon: "./icon-192.png", badge: "./icon-192.png", lang: "id" });
+        tag: "odop", icon: "./icon-192.png", badge: "./badge-96.png", lang: "id" });
     }
     return self.registration.showNotification(d.title, {
       body: d.body, tag: d.tag || "odop", renotify: true, lang: "id",
-      icon: "./icon-192.png", badge: "./icon-192.png" });
+      icon: "./icon-192.png", badge: "./badge-96.png" });
   })());
 });
 
