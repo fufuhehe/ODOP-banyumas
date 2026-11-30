@@ -14,7 +14,7 @@
 :root{
   --hijau:#0F3D2E; --hijau-muda:#1A5A44; --emas:#C9A227; --emas-muda:#E4CB7A;
   --kertas:#FAF6EC; --kertas-2:#F2EBDA; --kertas3:#FCF9F1; --putih:#FFFFFF;
-  --tinta:#22302A; --redup:#6E7A72; --garis:#E7E1D2; --garis2:#F0EBDD; --garis3:#D8D0BC;
+  --tinta:#22302A; --redup:#5E6A62; --garis:#E7E1D2; --garis2:#F0EBDD; --garis3:#D8D0BC;
   --merah:#A63D2F; --merah-bg:#F7E8E4; --merah-garis:#E5C4BB; --ok:#1E7A4F; --ok-bg:#E6F2EA;
   --aksen:#0F3D2E; --krem:#FAF6EC;
 }
@@ -61,16 +61,28 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
 .btn:disabled{opacity:.55;}
 .kartu{background:var(--putih);border:1px solid var(--garis);border-radius:12px;padding:14px 16px;margin-top:14px;}
 .kartu h3{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--aksen);}
-.baris{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--garis2);font-size:14.5px;}
+.baris{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:9px 0;border-bottom:1px solid var(--garis2);font-size:14.5px;}
 .baris:last-child{border-bottom:none;}
+.baris-ampu{flex-wrap:wrap;gap:8px 10px;}
+.baris-ampu .nama{flex:1 1 100%;min-width:0;}
+.baris-ampu .chip{margin:0;flex:1 1 auto;justify-content:center;}
+.baris-ampu{flex-wrap:wrap;gap:8px;}
+.baris-ampu .nama{min-width:120px;}
 .baris .nama{flex:1;font-weight:500;}
-.baris .hal{font-variant-numeric:tabular-nums;color:var(--redup);font-size:13px;text-align:right;}
+.baris .hal{font-variant-numeric:tabular-nums;color:var(--redup);font-size:13px;text-align:right;margin-left:auto;}
 .hal-srh{display:block;font-size:11px;color:var(--redup);opacity:.85;}
 .tanda{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:800;flex-shrink:0;border:none;font-family:inherit;cursor:default;}
 .tanda.ok{background:var(--ok-bg);color:var(--ok);}
 .tanda.no{background:var(--merah-bg);color:var(--merah);}
 .tanda.bisa{cursor:pointer;box-shadow:0 0 0 2px var(--emas-muda);}
+.ringkas{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px;}
+.pil{display:inline-flex;align-items:center;border-radius:99px;padding:5px 11px;font-size:12.5px;
+  font-weight:700;background:var(--kertas-2);color:var(--redup);border:1px solid var(--garis);}
+.pil-ok{background:var(--ok-bg);color:var(--ok);border-color:transparent;}
+.pil-no{background:var(--merah-bg);color:var(--merah);border-color:transparent;}
+.pil-saring{cursor:pointer;font-family:inherit;color:var(--aksen);border:1px solid var(--aksen);background:transparent;min-height:32px;}
+.pil-saring.aktif{background:var(--aksen);color:var(--krem);}
 .progress-shell{background:var(--kertas-2);border-radius:99px;height:12px;overflow:hidden;margin-top:6px;}
 .progress-isi{height:100%;background:linear-gradient(90deg,var(--hijau-muda),var(--hijau));border-radius:99px;transition:width .4s;}
 .progress-txt{display:flex;justify-content:space-between;font-size:12px;color:var(--redup);margin-top:6px;}
@@ -78,6 +90,7 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
   border:1px solid var(--merah-garis);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;
   margin:4px 6px 2px 0;cursor:pointer;font-family:inherit;min-height:44px;}
 .chip-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);}
+.chip-netral{background:var(--kertas-2);color:var(--tinta);border-color:var(--garis3);}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--putih);border-top:1px solid var(--garis);display:flex;
   padding-bottom:env(safe-area-inset-bottom);z-index:10;}
 .tabs-dalam{display:flex;max-width:560px;margin:0 auto;width:100%;}
@@ -110,6 +123,9 @@ header .sub{font-size:12px;opacity:.85;margin-top:2px;}
 .ikonbtn{background:rgba(255,255,255,.12);color:var(--krem);border:none;border-radius:8px;padding:8px 11px;
   font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .baca-isi{flex:1;overflow-y:auto;padding:18px 16px 10px;-webkit-overflow-scrolling:touch;}
+.baca-gulir{height:3px;background:var(--kertas-2);flex-shrink:0;}
+.baca-gulir i{display:block;height:100%;width:0;background:var(--emas);transition:width .1s linear;}
+.lanjut-hal{margin:22px auto 6px;max-width:320px;}
 .teks-arab{direction:rtl;font-family:'Amiri',serif;font-size:var(--ukA,30px);line-height:2.15;color:var(--tinta);
   text-align:justify;}
 .no-ayah{display:inline-block;font-size:.62em;color:var(--aksen);border:1.5px solid var(--emas);border-radius:50%;
@@ -140,10 +156,14 @@ t.tj{font-style:normal;}
 .orn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.07'%3E%3Cpath d='M28 6l6 10 10 2-7 8 2 10-11-5-11 5 2-10-7-8 10-2z'/%3E%3C/g%3E%3C/svg%3E");}
 .orn-emas{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23C9A227' stroke-opacity='.08'%3E%3Cpath d='M28 6l6 10 10 2-7 8 2 10-11-5-11 5 2-10-7-8 10-2z'/%3E%3C/g%3E%3C/svg%3E");}
 .tab svg{width:22px;height:22px;}
+.ikon{vertical-align:-3px;margin-right:7px;flex-shrink:0;}
+.ikonbtn .ikon{margin:0;vertical-align:-4px;}
+.kartu h3 .ikon{margin-right:6px;vertical-align:-3px;}
 .juz-wrap{display:flex;gap:2.5px;margin-top:8px;}
 .juz-seg{flex:1;height:14px;border-radius:3px;min-width:0;}
-.ava{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  color:#FAF6EC;font-size:11.5px;font-weight:800;flex-shrink:0;border:none;font-family:inherit;letter-spacing:.02em;}
+.ava{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#FAF6EC;font-size:12px;font-weight:800;flex-shrink:0;border:none;font-family:inherit;letter-spacing:.02em;}
+html[data-tema="gelap"] .ava{color:#111813;}
 button.ava{cursor:pointer;}
 @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
 .btn-sudah{animation:pop .3s ease-out;}
@@ -180,18 +200,18 @@ button.ava{cursor:pointer;}
     <div class="khatam-arti">"Ya Allah, rahmatilah kami dengan Al-Qur'an. Jadikanlah ia bagi kami panutan, cahaya, petunjuk, dan rahmat."</div>
   </div>
   <div class="baca-bawah">
-    <button class="btn btn-hijau" id="khatamSalin">📋 Salin ucapan khatam untuk WA</button>
+    <button class="btn btn-hijau" id="khatamSalin">Salin ucapan khatam untuk WA</button>
     <div style="height:8px"></div>
     <button class="btn btn-ghost" id="khatamTutup">Tutup</button>
   </div>
 </div>
 <div id="bacaOv" class="baca-ov" style="display:none">
   <div class="baca-atas">
-    <button id="bacaTutup" class="ikonbtn" aria-label="Tutup">✕</button>
+    <button id="bacaTutup" class="ikonbtn" aria-label="Tutup"></button>
     <div id="bacaJudul" class="baca-judul">Halaman</div>
     <button id="fKecil" class="ikonbtn">A-</button>
     <button id="fBesar" class="ikonbtn">A+</button>
-    <button id="btnLegenda" class="ikonbtn" aria-label="Keterangan warna">🎨</button>
+    <button id="btnLegenda" class="ikonbtn" aria-label="Keterangan warna"></button>
   </div>
   <div id="legenda" class="legenda" style="display:none">
     <span><i style="background:#E8630A"></i>Ghunnah</span>
@@ -205,13 +225,14 @@ button.ava{cursor:pointer;}
     <span><i style="background:#2456E0"></i>Mad</span>
     <span><i style="background:#9AA49E"></i>Tidak dilafalkan</span>
   </div>
+  <div id="bacaGulir" class="baca-gulir"><i></i></div>
   <div id="bacaIsi" class="baca-isi"></div>
   <div class="baca-bawah"><button id="bacaCek" class="btn btn-hijau">Tandai sudah dibaca</button></div>
 </div>
 
 <script>
 const TOTAL=604, MS=86400000;
-let state={config:null,checks:{}}, me=null, meList=[], pilihUlang=false, tab="hari", adminOK=false;
+let state={config:null,checks:{}}, me=null, meList=[], pilihUlang=false, tab="hari", adminOK=false, saringBelum=false;
 
 const $=(id)=>document.getElementById(id);
 /* Penyimpanan HP bisa penuh/diblokir — semua akses dibungkus agar tidak mematikan tombol */
@@ -235,17 +256,35 @@ function bersihkanCacheQuran(semua){
     simpanLokal("qhal-urut",JSON.stringify(sisa));
   }catch{}
 }
+const IKON={
+  baca:'<path d="M12 6c-2-1.6-4.8-2.2-8-2.2v14c3.2 0 6 .6 8 2.2 2-1.6 4.8-2.2 8-2.2v-14c-3.2 0-6 .6-8 2.2z"/><path d="M12 6v14"/>',
+  salin:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  rekap:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  besok:'<circle cx="12" cy="13" r="4"/><path d="M12 3v2M4.2 8.2l1.4 1.4M19.8 8.2l-1.4 1.4M2 20h20"/>',
+  malam:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  lelang:'<path d="M20.6 9.4 14.6 3.4 3 15v6h6z"/><path d="M13 5l6 6"/>',
+  warna:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/>',
+  tutup:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const ik=(n,u=18)=>`<svg class="ikon" viewBox="0 0 24 24" width="${u}" height="${u}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[n]}</svg>`;
 const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ZONA="Asia/Jakarta";
+// Tanggal selalu dihitung menurut waktu Indonesia Barat, bukan jam HP masing-masing
+const fmtISO=new Intl.DateTimeFormat("en-CA",{timeZone:ZONA,year:"numeric",month:"2-digit",day:"2-digit"});
+const tglZona=(ms)=>fmtISO.format(new Date(ms===undefined?Date.now():ms));
+const hariUTC=(iso)=>Date.parse(iso+"T00:00:00Z");
+const selisihHari=(a,b)=>Math.round((hariUTC(b)-hariUTC(a))/MS);
+const jamZona=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:ZONA,hour:"2-digit",hour12:false}).format(new Date()));
 const midnight=(t)=>{const x=new Date(t);x.setHours(0,0,0,0);return x.getTime();};
-const fmtT=(ms)=>new Date(ms).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-const fmtP=(ms)=>new Date(ms).toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+const fmtT=(ms)=>new Date(ms).toLocaleDateString("id-ID",{timeZone:ZONA,weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtP=(ms)=>new Date(ms).toLocaleDateString("id-ID",{timeZone:ZONA,day:"numeric",month:"short"});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("nampak");setTimeout(()=>e.classList.remove("nampak"),1800);}
 
 function jadwal(){
   const N=state.config.members.length;
   const hpp=Math.max(1,Math.floor(TOTAL/N));
-  const mulai=midnight(state.config.startDate+"T00:00:00");
-  const dayIndex=Math.floor((midnight(Date.now())-mulai)/MS);
+  const mulai=Date.parse(state.config.startDate+"T00:00:00+07:00");
+  const dayIndex=selisihHari(state.config.startDate,tglZona());
   const periode=Math.max(0,Math.floor(dayIndex/hpp));
   return {N,hpp,mulai,dayIndex,periode,d:dayIndex-periode*hpp};
 }
@@ -318,7 +357,10 @@ function barJuz(doneSet){
   }
   return {html:`<div class="juz-wrap">${seg}</div>`,juzKe};
 }
-const WARNA_AVA=["#1A5A44","#7A5C1E","#4E3D8F","#8F3D5E","#2E6E8F","#6E4A2E","#3D6E3D","#8F5E3D"];
+const WARNA_AVA_TERANG=["#1A5A44","#7A5C1E","#4E3D8F","#8F3D5E","#2E6E8F","#6E4A2E","#3D6E3D","#8F5E3D"];
+const WARNA_AVA_GELAP=["#2E8F6C","#B8912F","#8E7CDB","#C96A90","#4D9CC4","#A9794F","#5FA055","#C98A57"];
+const paletAva=()=>document.documentElement.dataset.tema==="gelap"?WARNA_AVA_GELAP:WARNA_AVA_TERANG;
+const WARNA_AVA=new Proxy({},{get:(_,k)=>paletAva()[k]});
 function avatar(nama,i,ok,tanpa){
   const ini=String(nama).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
   return `<span class="ava" style="background:${WARNA_AVA[i%WARNA_AVA.length]};box-shadow:0 0 0 2px ${tanpa?"var(--garis)":ok?"var(--ok)":"var(--merah)"}">${esc(ini)}</span>`;
@@ -326,7 +368,7 @@ function avatar(nama,i,ok,tanpa){
 function kartuLelang(j,modeAdmin){
   const lel=infoLelang(j);
   if(!lel.length||j.d<j.hpp-2)return "";
-  let h=`<div class="kartu"><h3>\uD83C\uDFF7\uFE0F Lelang ${lel.length} halaman terakhir</h3>
+  let h=`<div class="kartu"><h3>${ik("lelang",16)}Lelang ${lel.length} halaman terakhir</h3>
     <p class="catatan" style="margin-top:0">Halaman sisa menjelang khatam \u2014 bebas diambil siapa saja yang ingin menambah bacaan. Siapa cepat, dia dapat.</p>`;
   if(meList.length>1)h+=`<p class="catatan">Ambil atas nama: <select id="selLel" class="input" style="width:auto;padding:6px 10px;display:inline-block">${meList.map(i=>`<option value="${i}">${esc(state.config.members[i])}</option>`).join("")}</select></p>`;
   lel.forEach(x=>{
@@ -336,7 +378,7 @@ function kartuLelang(j,modeAdmin){
       const milikku=meList.includes(x.klaim);
       aksi=`<span class="hal">${esc(state.config.members[x.klaim]||"?")}${x.done?" \u2705":""}</span>`+
         ((milikku||modeAdmin)?`<button class="chip ${x.done?"":"chip-ok"} aksi-lel-cek" data-p="${x.p}" data-v="${x.done?0:1}">${x.done?"Batal \u2713":"Kholas \u2713"}</button>
-          <button class="chip aksi-lepas" data-p="${x.p}">Lepas</button>`:"");
+          <button class="chip chip-netral aksi-lepas" data-p="${x.p}">Lepas</button>`:"");
     }
     h+=`<div class="baris"><span class="tanda ${x.done?"ok":"no"}">${x.done?"\u2713":"\u2022"}</span>
       <span class="nama">Hal. ${x.p}<span class="hal-srh">${labelHal(x.p)}</span></span>${aksi}</div>`;
@@ -450,7 +492,8 @@ function jadwalGeser(j,ofs){
   return {...j,dayIndex:di,periode,d:di-periode*j.hpp};
 }
 function teksJatah(j,tglMs){
-  const d=new Date(tglMs===undefined?Date.now():tglMs);
+  const iso=tglZona(tglMs===undefined?Date.now():tglMs);
+  const d=new Date(iso+"T12:00:00+07:00");
   const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   const HR=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
   const tgl=`${HR[d.getDay()]}, ${String(d.getDate()).padStart(2,"0")} ${BLN[d.getMonth()]} ${d.getFullYear()}`;
@@ -558,14 +601,24 @@ async function ambilHalamanQuran(p){
   }catch{}
   return hasil;
 }
+function perbaruiGulir(){
+  const e=$("bacaIsi"), bar=$("bacaGulir").firstElementChild;
+  const bisa=e.scrollHeight-e.clientHeight;
+  bar.style.width=(bisa>8?Math.min(100,Math.round(e.scrollTop/bisa*100)):0)+"%";
+}
 function tombolBacaCek(){
   if(!bacaCtx)return;
-  const ok=sudah(bacaCtx.idx,bacaCtx.d,bacaCtx.per);
   const b=$("bacaCek");
+  if(bacaCtx.idx===null||bacaCtx.idx===undefined){
+    b.style.display="none"; return;
+  }
+  b.style.display="";
+  const ok=sudah(bacaCtx.idx,bacaCtx.d,bacaCtx.per);
   b.className=`btn ${ok?"btn-sudah":"btn-hijau"}`;
   b.textContent=ok?`\u2713 Sudah dibaca (${state.config.members[bacaCtx.idx]})`:`Tandai sudah dibaca (${state.config.members[bacaCtx.idx]})`;
 }
 async function bukaBaca(p,idx,dd,pper){
+  if(p<1||p>TOTAL)return;
   try{ if(!(history.state&&history.state.odop==="baca"))history.pushState({odop:"baca"},""); }catch{}
   const jx=jadwal();
   bacaCtx={p,idx,d:dd===undefined?jx.d:dd,per:pper===undefined?jx.periode:pper};
@@ -587,8 +640,17 @@ async function bukaBaca(p,idx,dd,pper){
     h+=`<span class="ayah">${d.taj?tajweedHtml(v.t):v.t}<span class="no-ayah">${arAngka(a)}</span></span> `;
   });
   $("bacaIsi").innerHTML=`<div class="teks-arab">${h}</div>`+
-    (d.taj?"":`<p class="catatan tengah">Mode tanpa warna tajwid (sumber tajwid tidak terjangkau).</p>`);
+    (d.taj?"":`<p class="catatan tengah">Mode tanpa warna tajwid (sumber tajwid tidak terjangkau).</p>`)+
+    (p<TOTAL?`<button class="btn btn-ghost lanjut-hal" id="bacaLanjut">Lanjut ke hal. ${p+1} \u2192</button>`:"");
   $("bacaIsi").scrollTop=0;
+  perbaruiGulir();
+  const bl=$("bacaLanjut");
+  if(bl)bl.onclick=()=>{
+    const jx=jadwal();
+    let pemilik=null,hari=jx.d,per=jx.periode;
+    meList.forEach(i=>{ if(halaman(jx,i,jx.d)===p+1)pemilik=i; });
+    bukaBaca(p+1,pemilik,hari,per);
+  };
 }
 
 /* ---------- perayaan & arsip khatam ---------- */
@@ -675,18 +737,31 @@ function render(){
         <div class="hal-besar" style="font-size:34px;margin-top:14px">Belum dimulai</div>
         <div class="hal-label">Mulai ${fmtT(j.mulai)}</div></div></div>`;
     }else{
-      meList.forEach((idx,urutan)=>{
-        const p=halaman(j,idx,j.d), ok=p?sudah(idx,j.d,j.periode):false;
-        const dalam=p?`<div class="hal-besar"${meList.length>1?' style="font-size:54px"':''}>${p}</div>
-          <div class="hal-label">Halaman ${esc(state.config.members[idx])} hari ini</div>
+      // Nama pertama tampil penuh; nama lain yang diampu tampil ringkas
+      const utama=meList[0], lain=meList.slice(1);
+      (()=>{
+        const p=halaman(j,utama,j.d), ok=p?sudah(utama,j.d,j.periode):false;
+        const dalam=p?`<div class="hal-besar">${p}</div>
+          <div class="hal-label">Halaman ${esc(state.config.members[utama])} hari ini</div>
           <div class="hal-sub">${labelHal(p)}</div>
-          <button class="btn ${ok?"btn-sudah":"btn-hijau"} aksi-cek" data-idx="${idx}" style="margin-top:16px">${ok?"\u2713 Alhamdulillah, sudah dibaca":"Tandai sudah dibaca"}</button>
-          <button class="btn btn-ghost aksi-baca" data-p="${p}" data-idx="${idx}">\uD83D\uDCD6 Baca halaman ${p} (tajwid warna)</button>`
+          <button class="btn ${ok?"btn-sudah":"btn-hijau"} aksi-cek" data-idx="${utama}" style="margin-top:16px">${ok?"\u2713 Alhamdulillah, sudah dibaca":"Tandai sudah dibaca"}</button>
+          <button class="btn btn-ghost aksi-baca" data-p="${p}" data-idx="${utama}">${ik("baca")}Baca halaman ${p}</button>`
         :`<div class="hal-besar" style="font-size:26px;margin-top:10px">Tidak ada jatah</div>
-          <div class="hal-label">${esc(state.config.members[idx])} — halaman periode ini sudah habis, insya Allah lanjut khatam berikutnya.</div>`;
-        html+=`<div class="mushaf"${urutan?' style="margin-top:14px"':''}><div class="mushaf-dalam">
-          ${urutan===0?`<div class="basmalah">\uFDFD</div><div class="eyebrow">${fmtT(Date.now())}</div>`:""}${dalam}</div></div>`;
-      });
+          <div class="hal-label">${esc(state.config.members[utama])} \u2014 halaman periode ini sudah habis, insya Allah lanjut khatam berikutnya.</div>`;
+        html+=`<div class="mushaf"><div class="mushaf-dalam">
+          <div class="basmalah">\uFDFD</div><div class="eyebrow">${fmtT(Date.now())}</div>${dalam}</div></div>`;
+      })();
+      if(lain.length){
+        html+=`<div class="kartu"><h3>Nama lain yang kamu ampu</h3>`+lain.map(idx=>{
+          const p=halaman(j,idx,j.d);
+          if(!p)return `<div class="baris"><span class="nama">${esc(state.config.members[idx])}</span><span class="hal">tanpa jatah</span></div>`;
+          const ok=sudah(idx,j.d,j.periode);
+          return `<div class="baris baris-ampu">
+            <span class="nama"><b>${esc(state.config.members[idx])}</b><span class="hal-srh">Hal. ${p} \u00B7 ${labelHal(p)}</span></span>
+            <button class="chip chip-netral aksi-baca" data-p="${p}" data-idx="${idx}">${ik("baca",15)}Baca</button>
+            <button class="chip ${ok?"chip-netral":"chip-ok"} aksi-cek" data-idx="${idx}">${ok?"Batal tandai":"Kholas \u2713"}</button></div>`;
+        }).join("")+`</div>`;
+      }
       const q=[];
       for(let pp=0;pp<=j.periode;pp++){
         const batasD=pp===j.periode?j.d:j.hpp;
@@ -695,16 +770,15 @@ function render(){
       }
       const j2=jadwalGeser(j,1);
       let besok="";
-      if(new Date().getHours()>=15)meList.forEach(idx=>{
+      if(jamZona()>=15)meList.forEach(idx=>{
         const p=halaman(j2,idx,j2.d,j2.periode); if(!p)return;
         const ok2=sudah(idx,j2.d,j2.periode);
-        besok+=`<div class="baris"><span class="tanda ${ok2?"ok":"no"}">${ok2?"\u2713":"\u2022"}</span>
-          <span class="nama">${esc(state.config.members[idx])}<span class="hal-srh">${labelHal(p)}</span></span>
-          <span class="hal">Hal. ${p}</span>
-          <button class="chip ${ok2?"":"chip-ok"} aksi-besok-cek" data-idx="${idx}">${ok2?"Batal":"Kholas \u2713"}</button>
-          <button class="chip aksi-besok-baca" data-p="${p}" data-idx="${idx}">Baca</button></div>`;
+        besok+=`<div class="baris baris-ampu">
+          <span class="nama"><b>${esc(state.config.members[idx])}</b><span class="hal-srh">Hal. ${p} \u00B7 ${labelHal(p)}</span></span>
+          <button class="chip chip-netral aksi-besok-baca" data-p="${p}" data-idx="${idx}">${ik("baca",15)}Baca</button>
+          <button class="chip ${ok2?"chip-netral":"chip-ok"} aksi-besok-cek" data-idx="${idx}">${ok2?"Batal tandai":"Kholas \u2713"}</button></div>`;
       });
-      if(besok)html+=`<div class="kartu"><h3>\uD83C\uDF05 Jatah besok \u00B7 ${fmtT(Date.now()+MS)}${j2.periode!==j.periode?` <span style="color:var(--emas)">\u00B7 khatam ke-${j2.periode+1} dimulai!</span>`:""}</h3>
+      if(besok)html+=`<div class="kartu"><h3>${ik("besok",16)}Jatah besok \u00B7 ${fmtT(Date.now()+MS)}${j2.periode!==j.periode?` <span style="color:var(--emas)">\u00B7 khatam ke-${j2.periode+1} dimulai!</span>`:""}</h3>
         <p class="catatan" style="margin-top:0">Buat yang mau nyicil dari malam ini \u2014 ceklis di sini tercatat untuk besok, rekap hari ini tetap aman.</p>${besok}</div>`;
       html+=kartuLelang(j,false);
       const MAKS_QADHA=20;
@@ -729,9 +803,13 @@ function render(){
     let total=0;state.config.members.forEach((_,i)=>((state.checks[i]||{})[j.periode]||[]).forEach(d=>{if(halaman(j,i,d))total++;}));
     infoLelang(j).forEach(x=>{if(x.done)total++;});
     const persen=Math.round(total/TOTAL*100);
+    let nSudah=0,nBelum=0,nKosong=0;
+    urutPosisi(j).forEach(i=>{const p=halaman(j,i,j.d);
+      if(!p)nKosong++; else if(sudah(i,j.d,j.periode))nSudah++; else nBelum++;});
     let baris="";urutPosisi(j).forEach(i=>{
       const n=state.config.members[i];
       const p=halaman(j,i,j.d);
+      if(saringBelum&&p&&sudah(i,j.d,j.periode))return;
       if(!p){baris+=`<div class="baris">${avatar(n,i,false,true)}<span class="nama">${esc(n)}</span><span class="hal">tanpa jatah</span></div>`;return;}
       const ok=sudah(i,j.d,j.periode);
       baris+=`<div class="baris"><button class="ava ${adminOK?"bisa":""}" style="background:${WARNA_AVA[i%WARNA_AVA.length]};box-shadow:0 0 0 2px ${ok?"var(--ok)":"var(--merah)"}" ${adminOK?`data-i="${i}"`:""}>${esc(String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</button>
@@ -758,14 +836,22 @@ function render(){
         ${(()=>{const bj=barJuz(halamanSelesai(j,j.periode));
           return bj.html+`<div class="progress-txt"><span>${total} / ${TOTAL} halaman \u00B7 ${persen}%</span><span>${bj.juzKe?`Juz ${bj.juzKe} tuntas`:"Juz 1 berjalan"}</span></div>`;})()}</div>
       ${adminOK?`<div class="kartu"><h3>Bagikan ke WA</h3>
-        <button class="btn btn-hijau" id="btnJatah">📋 Salin jatah hari ini</button>
-        <button class="btn btn-ghost" id="btnRekap">📊 Salin rekap hari ini</button>
-        <button class="btn btn-ghost" id="btnJatahBesok">🌅 Salin jatah besok</button>
-        <button class="btn btn-ghost" id="btnTutupHari">🌙 Salin penutup harian</button>
+        <button class="btn btn-hijau" id="btnJatah">${ik("salin")}Salin jatah hari ini</button>
+        <button class="btn btn-ghost" id="btnRekap">${ik("rekap")}Salin rekap hari ini</button>
+        <button class="btn btn-ghost" id="btnJatahBesok">${ik("besok")}Salin jatah besok</button>
+        <button class="btn btn-ghost" id="btnTutupHari">${ik("malam")}Salin penutup harian</button>
         <p class="catatan">Tinggal tap, buka WA, paste ke grup. Format sudah rapi.</p></div>`:""}
       ${kartuLelang(j,adminOK)}
-      <div class="kartu"><h3>Status hari ini${adminOK?' <span style="color:var(--emas)">· mode admin: tap lingkaran untuk ceklisin</span>':""}</h3>${baris}</div>
-      ${nLelLama?`<div class="kartu"><h3>\uD83C\uDFF7\uFE0F Sisa lelang khatam lalu (${nLelLama})</h3>
+      <div class="kartu"><h3>Status hari ini</h3>
+        <div class="ringkas">
+          <span class="pil pil-ok">${nSudah} sudah</span>
+          <span class="pil pil-no">${nBelum} belum</span>
+          ${nKosong?`<span class="pil">${nKosong} tanpa jatah</span>`:""}
+          ${nBelum?`<button class="pil pil-saring${saringBelum?" aktif":""}" id="btnSaring">${saringBelum?"Tampilkan semua":"Yang belum saja"}</button>`:""}
+        </div>
+        ${adminOK?'<p class="catatan" style="margin-top:0">Mode admin: tap lingkaran inisial untuk menceklis atas nama orang lain.</p>':""}
+        ${baris||'<p class="catatan tengah">Semua sudah kholas hari ini. Alhamdulillah.</p>'}</div>
+      ${nLelLama?`<div class="kartu"><h3>${ik("lelang",16)}Sisa lelang khatam lalu (${nLelLama})</h3>
         <p class="catatan" style="margin-top:0">Halaman ini belum tuntas, jadi khatam tersebut belum genap 604. Siapa pun boleh mengambil.</p>`+
         lelLama+`</div>`:""}
       ${q.length?`<div class="kartu"><h3>Halaman terlewat seluruh jamaah (${q.length})</h3>`+
@@ -787,6 +873,7 @@ function render(){
       $("btnTutupHari").onclick=()=>salin(teksPenutup(),"Penutup harian");
     }
     $("btnMuat").onclick=()=>muat().then(()=>toast("Data terbaru dimuat"));
+    const bs=$("btnSaring"); if(bs)bs.onclick=()=>{saringBelum=!saringBelum;render();};
     if(adminOK)isi.querySelectorAll(".tanda.bisa, .ava.bisa").forEach(t=>t.onclick=()=>{
       toggle(Number(t.dataset.i),t.dataset.d!==undefined?Number(t.dataset.d):j.d,
         t.dataset.per!==undefined?Number(t.dataset.per):j.periode);});
@@ -835,7 +922,7 @@ function render(){
         <p class="catatan" style="margin-top:0" id="notifInfo">Memeriksa dukungan perangkat\u2026</p>
         <button class="btn btn-ghost" id="btnNotif" style="display:none"></button></div>
       <div class="kartu"><h3>Tampilan</h3>
-        <button class="btn btn-ghost" id="btnTema">${document.documentElement.dataset.tema==="gelap"?"\u2600\uFE0F Ganti ke mode terang":"\uD83C\uDF19 Ganti ke mode gelap"}</button>
+        <button class="btn btn-ghost" id="btnTema">${document.documentElement.dataset.tema==="gelap"?"Ganti ke mode terang":"Ganti ke mode gelap"}</button>
         <p class="catatan">Bawaan mengikuti setelan HP. Pilihan manual tersimpan di HP kamu.</p></div>
       <div class="kartu"><h3>Admin</h3><div id="adminArea">
         ${adminOK?renderAdmin(j)+`<button class="btn btn-ghost" id="btnKeluarAdmin" style="margin-top:8px">Keluar mode admin di HP ini</button>`:`<input class="input" type="tel" id="pinIn" placeholder="Masukkan PIN admin" maxlength="8">
@@ -916,6 +1003,10 @@ pasangTema();
 if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
   if(!ambilLokal("odop-tema"))pasangTema();});
 function tutupBaca(){$("bacaOv").style.display="none";bacaCtx=null;render();}
+$("bacaIsi").addEventListener("scroll",perbaruiGulir,{passive:true});
+$("bacaTutup").innerHTML=ik("tutup",16);
+$("khatamSalin").insertAdjacentHTML("afterbegin",ik("salin"));
+$("btnLegenda").innerHTML=ik("warna",16);
 $("bacaTutup").onclick=()=>{
   if(history.state&&history.state.odop==="baca")history.back(); else tutupBaca();
 };
@@ -982,7 +1073,7 @@ async function siapkanTombolNotif(){
     ?"Aktif di HP ini. Pengingat jatah tilawah dikirim tiap pagi; kalau kamu sudah kholas, tidak ada notifikasi."
     :"Nyalakan untuk dapat pengingat jatah tilawah harian di HP ini.";
   btn.style.display="";
-  btn.textContent=aktif?"\uD83D\uDD15 Matikan notifikasi di HP ini":"\uD83D\uDD14 Nyalakan notifikasi";
+  btn.textContent=aktif?"Matikan notifikasi di HP ini":"Nyalakan notifikasi";
   btn.onclick=async()=>{
     btn.disabled=true;
     try{ aktif?await matikanNotif():await nyalakanNotif(); }
