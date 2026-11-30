@@ -539,6 +539,7 @@ function tombolBacaCek(){
   b.textContent=ok?`\u2713 Sudah dibaca (${state.config.members[bacaCtx.idx]})`:`Tandai sudah dibaca (${state.config.members[bacaCtx.idx]})`;
 }
 async function bukaBaca(p,idx,dd,pper){
+  try{ if(!(history.state&&history.state.odop==="baca"))history.pushState({odop:"baca"},""); }catch{}
   const jx=jadwal();
   bacaCtx={p,idx,d:dd===undefined?jx.d:dd,per:pper===undefined?jx.periode:pper};
   $("bacaOv").style.display="flex";
@@ -852,10 +853,24 @@ function pasangAdmin(){
   };
 }
 
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  tab=t.dataset.tab;
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("aktif",x===t));
+function terapkanTab(t){
+  if(t!=="hari"&&t!=="jamaah"&&t!=="atur")t="hari";
+  tab=t;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("aktif",x.dataset.tab===t));
   render();
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  const tujuan=t.dataset.tab;
+  if(tujuan===tab)return;
+  try{ history.pushState({odop:"tab",t:tujuan},""); }catch{}
+  terapkanTab(tujuan);
+});
+// Tombol back: tutup pembaca dulu, lalu mundur antar tab, baru keluar aplikasi
+window.addEventListener("popstate",(e)=>{
+  if($("bacaOv").style.display==="flex"){ tutupBaca(); return; }
+  const st=e.state||{};
+  terapkanTab(st.odop==="tab"?st.t:"hari");
+  window.scrollTo(0,0);
 });
 
 function pasangTema(){
@@ -868,7 +883,10 @@ function pasangTema(){
 pasangTema();
 if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
   if(!localStorage.getItem("odop-tema"))pasangTema();});
-$("bacaTutup").onclick=()=>{$("bacaOv").style.display="none";bacaCtx=null;render();};
+function tutupBaca(){$("bacaOv").style.display="none";bacaCtx=null;render();}
+$("bacaTutup").onclick=()=>{
+  if(history.state&&history.state.odop==="baca")history.back(); else tutupBaca();
+};
 $("btnLegenda").onclick=()=>{const l=$("legenda");l.style.display=l.style.display==="none"?"flex":"none";};
 let ukA=30;
 $("fBesar").onclick=()=>{ukA=Math.min(44,ukA+3);document.documentElement.style.setProperty("--ukA",ukA+"px");};
@@ -946,9 +964,8 @@ async function selaraskanPush(){
 }
 function bukaTab(t){
   if(t!=="hari"&&t!=="jamaah"&&t!=="atur")return;
-  tab=t;
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("aktif",x.dataset.tab===t));
-  render(); window.scrollTo(0,0);
+  if(t!=="hari"){ try{ history.pushState({odop:"tab",t},""); }catch{} }
+  terapkanTab(t); window.scrollTo(0,0);
 }
 // Dibuka lewat klik notifikasi
 const paramOdop=new URLSearchParams(location.search).get("odop");
