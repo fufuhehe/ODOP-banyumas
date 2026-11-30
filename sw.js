@@ -1,5 +1,5 @@
 // Service worker sederhana: cache shell aplikasi, API selalu dari jaringan
-const CACHE = "odop-v13";
+const CACHE = "odop-v14";
 const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -50,9 +50,15 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  const tuju = e.notification.tag === "odop-admin" ? "jamaah" : "hari";
   e.waitUntil((async () => {
     const daftar = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of daftar) if ("focus" in c) return c.focus();
-    if (self.clients.openWindow) return self.clients.openWindow("./");
+    for (const c of daftar) {
+      if ("focus" in c) {
+        c.postMessage({ odop: "buka", tab: tuju });
+        return c.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow("./?odop=" + tuju);
   })());
 });
