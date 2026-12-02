@@ -1064,15 +1064,23 @@ async function langgananSaatIni(){
 }
 async function daftarkanPush(sub){
   const j=sub.toJSON();
+  // Titipkan data ini agar service worker bisa mendaftar ulang saat langganan dirotasi browser
+  try{
+    const c=await caches.open("odop-sub");
+    await c.put("info",new Response(JSON.stringify({members:meList,pin:ambilLokal("odop-pin")})));
+  }catch{}
   return rpc("odop_push_daftar",{p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,
     p_members:meList,p_pin:ambilLokal("odop-pin")});
+}
+async function berlanggananBaru(){
+  const reg=await navigator.serviceWorker.ready;
+  return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kunciArray(VAPID_PUBLIC)});
 }
 async function nyalakanNotif(){
   const izin=await Notification.requestPermission();
   if(izin!=="granted"){toast("Izin notifikasi belum diberikan");return;}
-  const reg=await navigator.serviceWorker.ready;
-  let sub=await reg.pushManager.getSubscription();
-  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kunciArray(VAPID_PUBLIC)});
+  let sub=await langgananSaatIni();
+  if(!sub)sub=await berlanggananBaru();
   await daftarkanPush(sub);
   toast("Notifikasi aktif di HP ini");
 }
@@ -1111,7 +1119,24 @@ async function siapkanTombolNotif(){
 }
 // Jika sudah berlangganan, selaraskan daftar nama & status admin tiap kali app dibuka
 async function selaraskanPush(){
-  try{ const sub=await langgananSaatIni(); if(sub&&meList.length)await daftarkanPush(sub); }catch{}
+  try{
+    if(!dukungPush()||Notification.permission!=="granted"||!meList.length)return;
+    let sub=await langgananSaatIni();
+    if(!sub){                                   // langganan hilang → buat baru diam-diam
+      sub=await berlanggananBaru();
+      await daftarkanPush(sub);
+      return;
+    }
+    // Langganan ada di HP, tapi apakah server masih mengenalnya?
+    let dikenal=true;
+    try{ dikenal=await rpc("odop_push_ada",{p_endpoint:sub.endpoint}); }catch{ return; }
+    if(dikenal===false){
+      // Server sudah membuangnya karena ditolak layanan push → langganan ini mati, ganti baru
+      try{ await sub.unsubscribe(); }catch{}
+      sub=await berlanggananBaru();
+    }
+    await daftarkanPush(sub);
+  }catch{}
 }
 function bukaTab(t){
   if(t!=="hari"&&t!=="jamaah"&&t!=="atur")return;
