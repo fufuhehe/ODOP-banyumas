@@ -1,5 +1,5 @@
 // Service worker sederhana: cache shell aplikasi, API selalu dari jaringan
-const CACHE = "odop-v22";
+const CACHE = "odop-v23";
 const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 self.addEventListener("install", e => {
   // Dipasang satu per satu: kalau ada satu berkas belum terunggah,
@@ -49,6 +49,49 @@ self.addEventListener("push", (e) => {
     return self.registration.showNotification(d.title, {
       body: d.body, tag: d.tag || "odop", renotify: true, lang: "id",
       badge: "./badge-96.png" });
+  })());
+});
+
+// Browser kadang merotasi langganan push tanpa pemberitahuan.
+// Tanpa penanganan ini, notifikasi berhenti masuk diam-diam.
+const VAPID_PUBLIC = "BJK4J-ac8pTYP-i5a4tF47wARzv5Y22hzQH3HuSz83VNHbxiq6LV3CEgMvGWaewGghm_oOQna6madhZmI0_d1Kk";
+function kunciArray(b64) {
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const s = (b64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const r = atob(s), arr = new Uint8Array(r.length);
+  for (let i = 0; i < r.length; i++) arr[i] = r.charCodeAt(i);
+  return arr;
+}
+const rpcSW = (nama, args) => fetch(`${SB_URL}/rest/v1/rpc/${nama}`, {
+  method: "POST",
+  headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" },
+  body: JSON.stringify(args),
+});
+
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil((async () => {
+    const lama = e.oldSubscription;
+    let baru = e.newSubscription;
+    if (!baru) {
+      try {
+        baru = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true, applicationServerKey: kunciArray(VAPID_PUBLIC) });
+      } catch { return; }
+    }
+    let info = { members: [], pin: null };
+    try {
+      const c = await caches.open("odop-sub");
+      const r = await c.match("info");
+      if (r) info = await r.json();
+    } catch { /* belum ada titipan data */ }
+    const j = baru.toJSON();
+    try {
+      await rpcSW("odop_push_daftar", { p_endpoint: baru.endpoint, p_p256dh: j.keys.p256dh,
+        p_auth: j.keys.auth, p_members: info.members || [], p_pin: info.pin || null });
+      if (lama && lama.endpoint !== baru.endpoint) {
+        await rpcSW("odop_push_hapus", { p_endpoint: lama.endpoint });
+      }
+    } catch { /* coba lagi saat aplikasi dibuka */ }
   })());
 });
 
